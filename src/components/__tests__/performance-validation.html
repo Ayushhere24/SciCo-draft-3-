@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeroWordmark Hover Animation Performance Test</title>
+    <style>
+        /* Import the actual CSS for testing */
+        @import url('../hero-wordmark.css');
+        
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #000;
+            font-family: Arial, sans-serif;
+            color: white;
+        }
+        
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .test-section {
+            margin: 40px 0;
+            padding: 20px;
+            border: 1px solid #333;
+            border-radius: 8px;
+        }
+        
+        .performance-metrics {
+            background: #111;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        
+        .test-button {
+            background: #22d3ee;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        .test-button:hover {
+            background: #0891b2;
+        }
+        
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        
+        .status.pass {
+            background: #065f46;
+            border: 1px solid #10b981;
+        }
+        
+        .status.fail {
+            background: #7f1d1d;
+            border: 1px solid #ef4444;
+        }
+        
+        .status.info {
+            background: #1e3a8a;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>HeroWordmark Hover Animation Performance Test</h1>
+        
+        <div class="fps-counter" id="fpsCounter">
+            FPS: <span id="fpsValue">--</span>
+        </div>
+        
+        <div class="performance-metrics" id="metricsContainer">
+            <h2>Performance Metrics</h2>
+            <div id="metricsContent">
+                <p>Hover over the elements below to start performance monitoring...</p>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Hardware Acceleration Test</h2>
+            <p>Check browser DevTools → Rendering → Layer borders to verify hardware acceleration</p>
+            <button onclick="toggleLayerBorders()">Toggle Layer Visualization</button>
+        </div>
+        
+        <div class="test-section">
+            <h2>Hover Animation Test</h2>
+            <div class="hero-wordmark">
+                <h1 class="hero-wordmark__title hero-wordmark__title--visible" tabindex="0" id="testTitle">
+                    SciCo
+                </h1>
+                <p class="hero-wordmark__tagline hero-wordmark__tagline--visible" tabindex="0" id="testTagline">
+                    Where Obsession Wins.
+                </p>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Performance Tests</h2>
+            <button onclick="runFrameRateTest()">Test Frame Rate</button>
+            <button onclick="runHardwareAccelerationTest()">Test Hardware Acceleration</button>
+            <button onclick="runMemoryTest()">Test Memory Usage</button>
+            <button onclick="runReducedMotionTest()">Test Reduced Motion</button>
+        </div>
+        
+        <div class="test-section">
+            <h2>Automated Hover Test</h2>
+            <button onclick="startAutomatedTest()">Start Automated Hover Test</button>
+            <button onclick="stopAutomatedTest()">Stop Test</button>
+            <div id="automatedTestResults"></div>
+        </div>
+    </div>
+
+    <script>
+        // Performance monitoring variables
+        let frameCount = 0;
+        let lastTime = performance.now();
+        let fps = 0;
+        let isMonitoring = false;
+        let automatedTestInterval = null;
+        
+        // Elements
+        const titleElement = document.getElementById('testTitle');
+        const taglineElement = document.getElementById('testTagline');
+        const fpsValue = document.getElementById('fpsValue');
+        const metricsContent = document.getElementById('metricsContent');
+        
+        // FPS Counter
+        function updateFPS() {
+            const currentTime = performance.now();
+            frameCount++;
+            
+            if (currentTime - lastTime >= 1000) {
+                fps = Math.round((frameCount * 1000) / (currentTime - lastTime));
+                fpsValue.textContent = fps;
+                frameCount = 0;
+                lastTime = currentTime;
+            }
+            
+            if (isMonitoring) {
+                requestAnimationFrame(updateFPS);
+            }
+        }
+        
+        // Start monitoring when hovering
+        function startMonitoring() {
+            if (!isMonitoring) {
+                isMonitoring = true;
+                frameCount = 0;
+                lastTime = performance.now();
+                requestAnimationFrame(updateFPS);
+            }
+        }
+        
+        function stopMonitoring() {
+            isMonitoring = false;
+        }
+        
+        // Add event listeners
+        titleElement.addEventListener('mouseenter', startMonitoring);
+        taglineElement.addEventListener('mouseenter', startMonitoring);
+        
+        // Performance tests
+        function runFrameRateTest() {
+            const results = [];
+            let testFrameCount = 0;
+            let testStartTime = performance.now();
+            
+            function measureFrame() {
+                testFrameCount++;
+                const currentTime = performance.now();
+                
+                if (currentTime - testStartTime >= 2000) { // Test for 2 seconds
+                    const avgFPS = (testFrameCount * 1000) / (currentTime - testStartTime);
+                    displayMetric('Frame Rate Test', `Average FPS: ${avgFPS.toFixed(1)}`, avgFPS >= 55 ? 'good' : avgFPS >= 30 ? 'warning' : 'error');
+                    return;
+                }
+                
+                requestAnimationFrame(measureFrame);
+            }
+            
+            // Trigger hover to start animation
+            titleElement.dispatchEvent(new MouseEvent('mouseenter'));
+            requestAnimationFrame(measureFrame);
+        }
+        
+        function runHardwareAccelerationTest() {
+            const titleStyles = window.getComputedStyle(titleElement);
+            const taglineStyles = window.getComputedStyle(taglineElement);
+            
+            // Check for hardware acceleration indicators
+            const titleTransform = titleStyles.transform;
+            const titleWillChange = titleStyles.willChange;
+            const taglineWillChange = taglineStyles.willChange;
+            
+            let results = [];
+            
+            if (titleTransform && titleTransform !== 'none') {
+                results.push('✓ Transform property detected');
+            }
+            
+            if (titleWillChange && titleWillChange.includes('transform')) {
+                results.push('✓ will-change: transform detected');
+            }
+            
+            if (taglineWillChange && taglineWillChange.includes('filter')) {
+                results.push('✓ will-change: filter detected');
+            }
+            
+            // Test for 3D transform context
+            titleElement.style.transform = 'translateZ(0)';
+            const has3DContext = window.getComputedStyle(titleElement).transform.includes('matrix3d');
+            if (has3DContext) {
+                results.push('✓ 3D transform context available');
+            }
+            titleElement.style.transform = '';
+            
+            displayMetric('Hardware Acceleration Test', results.join('<br>'), results.length >= 2 ? 'good' : 'warning');
+        }
+        
+        function runMemoryTest() {
+            if (!performance.memory) {
+                displayMetric('Memory Test', 'Performance.memory not available in this browser', 'warning');
+                return;
+            }
+            
+            const initialMemory = performance.memory.usedJSHeapSize;
+            
+            // Perform many hover operations
+            for (let i = 0; i < 1000; i++) {
+                titleElement.dispatchEvent(new MouseEvent('mouseenter'));
+                titleElement.dispatchEvent(new MouseEvent('mouseleave'));
+                taglineElement.dispatchEvent(new MouseEvent('mouseenter'));
+                taglineElement.dispatchEvent(new MouseEvent('mouseleave'));
+            }
+            
+            // Force garbage collection if available
+            if (window.gc) {
+                window.gc();
+            }
+            
+            setTimeout(() => {
+                const finalMemory = performance.memory.usedJSHeapSize;
+                const memoryDiff = finalMemory - initialMemory;
+                const memoryDiffMB = (memoryDiff / 1024 / 1024).toFixed(2);
+                
+                displayMetric('Memory Test', 
+                    `Memory change after 1000 hover operations: ${memoryDiffMB}MB`, 
+                    Math.abs(memoryDiff) < 1024 * 1024 ? 'good' : 'warning' // Less than 1MB change is good
+                );
+            }, 100);
+        }
+        
+        function runReducedMotionTest() {
+            // Test reduced motion media query
+            const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const prefersReducedMotion = reducedMotionQuery.matches;
+            
+            // Get CSS custom property values
+            const rootStyles = window.getComputedStyle(document.documentElement);
+            const hoverScale = rootStyles.getPropertyValue('--hover-scale-title');
+            const hoverTranslate = rootStyles.getPropertyValue('--hover-translate-y');
+            
+            let results = [];
+            results.push(`Prefers reduced motion: ${prefersReducedMotion ? 'Yes' : 'No'}`);
+            results.push(`Hover scale value: ${hoverScale}`);
+            results.push(`Hover translate value: ${hoverTranslate}`);
+            
+            if (prefersReducedMotion) {
+                results.push(hoverScale === '1.0' ? '✓ Scale disabled for reduced motion' : '✗ Scale not disabled');
+                results.push(hoverTranslate === '0px' ? '✓ Translation disabled for reduced motion' : '✗ Translation not disabled');
+            }
+            
+            displayMetric('Reduced Motion Test', results.join('<br>'), 'good');
+        }
+        
+        function startAutomatedTest() {
+            let hoverCount = 0;
+            const maxHovers = 100;
+            const startTime = performance.now();
+            
+            automatedTestInterval = setInterval(() => {
+                if (hoverCount >= maxHovers) {
+                    stopAutomatedTest();
+                    const endTime = performance.now();
+                    const duration = endTime - startTime;
+                    
+                    document.getElementById('automatedTestResults').innerHTML = `
+                        <div class="metric good">
+                            Completed ${maxHovers} hover cycles in ${duration.toFixed(0)}ms<br>
+                            Average time per cycle: ${(duration / maxHovers).toFixed(2)}ms
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Alternate between title and tagline
+                const element = hoverCount % 2 === 0 ? titleElement : taglineElement;
+                element.dispatchEvent(new MouseEvent('mouseenter'));
+                
+                setTimeout(() => {
+                    element.dispatchEvent(new MouseEvent('mouseleave'));
+                }, 50);
+                
+                hoverCount++;
+            }, 100);
+        }
+        
+        function stopAutomatedTest() {
+            if (automatedTestInterval) {
+                clearInterval(automatedTestInterval);
+                automatedTestInterval = null;
+            }
+        }
+        
+        function displayMetric(title, content, type = 'good') {
+            const metricDiv = document.createElement('div');
+            metricDiv.className = `metric ${type}`;
+            metricDiv.innerHTML = `<strong>${title}:</strong><br>${content}`;
+            metricsContent.appendChild(metricDiv);
+        }
+        
+        function toggleLayerBorders() {
+            // This would typically be done through DevTools
+            alert('To view layer borders:\n1. Open DevTools (F12)\n2. Go to Rendering tab\n3. Check "Layer borders"\n4. Hover over elements to see if they create new layers');
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            displayMetric('Browser Support', `
+                Transform support: ${CSS.supports('transform', 'scale(1.05)') ? '✓' : '✗'}<br>
+                Will-change support: ${CSS.supports('will-change', 'transform') ? '✓' : '✗'}<br>
+                Filter support: ${CSS.supports('filter', 'brightness(1.2)') ? '✓' : '✗'}
+            `, 'good');
+        });
+    </script>
+</body>
+</html>

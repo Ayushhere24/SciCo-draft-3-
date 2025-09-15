@@ -1,0 +1,90 @@
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  height: 64px;
+  background: rgba(5, 5, 16, 0.75);
+  backdrop-filter: blur(12px) saturate(120%);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
+  border-bottom: 1px solid rgba(34, 211, 238, 0.1);
+  transition: height 250ms ease-in-out, padding 250ms ease-in-out, transform 250ms ease-in-out, background-color 250ms ease-in-out;
+}
+
+.navbar__inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end; /* align nav items to the right */
+  padding: 0 clamp(12px, 2.5vw, 20px);
+}
+
+.navbar__brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  transform-origin: left center;
+  transition: transform 250ms ease-in-out, filter 250ms ease-in-out;
+}
+
+.navbar__brand-text {
+  font-family: "Orbitron", "Rajdhani", "Poppins", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  font-weight: 700;
+  font-size: clamp(18px, 2.6vw, 28px);
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  text-shadow:
+    0 0 10px rgba(34, 211, 238, 0.28),
+    0 0 14px rgba(217, 70, 239, 0.16);
+}
+
+.navbar__nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(12px, 2.5vw, 28px); }
+.navbar__nav a {
+  color: rgba(255,255,255,0.9);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: clamp(13px, 1.5vw, 16px);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  padding: 6px 8px; /* tighter vertical padding */
+  border-radius: 8px;
+  transition: color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.navbar__nav a:hover, .navbar__nav a:focus-visible {
+  color: #fff;
+  background: rgba(34, 211, 238, 0.08);
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.25);
+  transform: translateY(-1px);
+  position: relative;
+}
+
+.navbar__nav a:hover::after, .navbar__nav a:focus-visible::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.8), transparent);
+  border-radius: 1px;
+}
+
+.navbar__nav a:focus-visible {
+  outline: 2px solid rgba(34, 211, 238, 0.6);
+  outline-offset: 2px;
+}
+
+/* Shrink state */
+.navbar.navbar--shrink {
+  height: 48px; /* shorter compact state */
+}
+.navbar.navbar--shrink .navbar__brand { transform: scale(0.85); }
+.navbar.navbar--shrink .navbar__nav a { font-size: clamp(12px, 1.3vw, 15px); }
+
+/* Reduced motion — snap between states */
+@media (prefers-reduced-motion: reduce) {
+  .navbar, .navbar__brand { transition: none !important; }
+}
